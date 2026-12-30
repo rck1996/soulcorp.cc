@@ -21,3 +21,14 @@ Las fichas usan la documentación de producto de sus repositorios. Las capturas 
 ## Publicación
 
 Cloudflare Pages está conectado a `rck1996/soulcorp.cc`. Cada push a `main` publica el sitio automáticamente. Es un sitio estático, sin paso de compilación.
+
+## Regenerar las animaciones de perfil de Soul
+
+Se usa el mismo modelo `Godot/assets/Atlas_Rostro_Poses.glb` de Habbot (commit `15966aec`) y el mismo esquema de iluminación, cámara ortográfica, materiales y recorte de los sprites originales de la portada. El modelo no se duplica en este repositorio.
+
+```sh
+blender -b -P tools/render-soul-profiles.py -- /ruta/Atlas_Rostro_Poses.glb /tmp/soul-profiles
+python tools/pack-soul-profiles.py /tmp/soul-profiles soul
+```
+
+Los perfiles WebP tienen 271×271 px, fondo transparente, 24 fotogramas por ciclo de caminata, giros interpolados y poses de sentado/de pie. Se conserva el acabado frontal de la portada.

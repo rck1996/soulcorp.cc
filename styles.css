@@ -305,9 +305,7 @@ body:has(.soul-transition) .soul-page-host{visibility:hidden!important}
 .soul-roamer{position:fixed;z-index:25;left:var(--pet-x,-150px);top:var(--pet-y,50%);width:clamp(104px,13vw,158px);pointer-events:none;opacity:0;transition:left var(--pet-transition,.82s) cubic-bezier(.22,.65,.3,1),top var(--pet-transition,.82s) cubic-bezier(.22,.65,.3,1),opacity .18s}
 .soul-roamer.is-present{opacity:1}
 .roamer-character{pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;display:grid;justify-items:center;width:100%;position:relative;color:var(--paper);text-shadow:0 1px 3px #20201e,0 -1px 3px #20201e}
-.roamer-character img{display:block;width:100%;aspect-ratio:1;height:auto;object-fit:contain;filter:drop-shadow(0 5px 4px #201d192f);transform-origin:center;transition:transform .38s ease}
-.soul-roamer[data-facing="left"] .roamer-character img{transform:scaleX(-1)}
-.soul-roamer:is([data-pose="walk"],[data-pose="idle-side"],[data-pose="wave"],[data-pose="sitdown"],[data-pose="sitting"],[data-pose="stand"]) .roamer-character img{transform:none}
+.roamer-character img{display:block;width:100%;aspect-ratio:1;height:auto;object-fit:contain;filter:drop-shadow(0 5px 4px #201d192f);transform-origin:center}
 .roamer-character span{font:700 13px var(--mono);margin-top:-7px}
 .roamer-dialogue{position:absolute;left:var(--talk-x,100%);top:var(--talk-y,0);width:var(--talk-width,230px);background:var(--paper);color:var(--ink);border:1px solid #20201e;box-shadow:3px 3px 0 #20201e;z-index:2;pointer-events:auto;padding:9px 11px;max-height:calc(100dvh - 105px);overflow:auto}
 .roamer-dialogue[hidden],.roamer-menu[hidden],.roamer-confirm[hidden]{display:none!important}
@@ -328,7 +326,7 @@ body:has(.soul-transition) .soul-roamer{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.soul-roamer{transition:none}}
 
 /* The viewport floor is fixed, regardless of scroll, chapter or pose. */
-.soul-roamer{top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom));transition:left var(--pet-transition,.82s) cubic-bezier(.22,.65,.3,1),opacity .18s}
+.soul-roamer{top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom));transition:opacity .18s}
 @media(max-width:650px){.soul-roamer{bottom:calc(5px + env(safe-area-inset-bottom))}}
 body:has(.soul-roamer) .foot{padding-bottom:clamp(85px,12vw,155px)}
 

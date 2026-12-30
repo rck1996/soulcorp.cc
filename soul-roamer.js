@@ -4,7 +4,7 @@
   const image=$('roamer-img'),actor=$('roamer-toggle'),bubble=$('roamer-dialogue'),line=$('roamer-line'),topic=$('roamer-topic');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'), sections=[...document.querySelectorAll('[data-soul-chapter]')],videos=[...document.querySelectorAll('video')];
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-  const times={wave:1875,walk:900,run:700,celebrate:1875,bow:1155,sitdown:1250,stand:1000};
+  const times={wave:1875,celebrate:1875,bow:1155,sitdown:1000,stand:1000,turn:450};
   const messages={
     intro:['HELLO','Hey, I’m Soul! Come see what I can do.','wave'],
     features:['ABILITIES','Here are a few ways I can help around your desktop.','wave'],
@@ -12,7 +12,6 @@
     commands:['DEMOS','These are real development demos of Soul in action.','wave'],
     friends:['FRIENDS','Thanks for stopping by. Meet my friends at Soulcorp!','stand']
   };
-  const phrases={wave:['HELLO','Hello there!'],walk:['WALK','I’ll go over here.'],sit:['REST','This looks like a nice place to sit.'],stand:['READY','Time to get moving!'],celebrate:['CELEBRATE','We did it!'],bow:['BOW','At your service!']};
   const greetings=[['HELLO','Hey, good to see you!'],['HOWDY','I’m here if you need me.'],['SOUL','Take your time. I’ll be around.']];
   let dialogueTimer;
   // Real page content is carried from Soul's hands into its own reserved slot.
@@ -56,17 +55,14 @@
   function drainProps(){
     clearTimeout(propTimer);
     if(!started||!pet.classList.contains('is-present'))return;
-    if(performance.now()<propsReadyAt){propTimer=setTimeout(drainProps,Math.max(40,propsReadyAt-performance.now()));return}
+    const readyAt=Math.max(propsReadyAt,landingUntil);
+    if(busy||performance.now()<readyAt){propTimer=setTimeout(drainProps,Math.max(240,readyAt-performance.now()));return}
     for(const el of pending){if(!visibleProp(el))pending.delete(el)}
     const next=props.find(el=>pending.has(el)&&!shown.has(el)&&visibleProp(el));
     if(!next)return;
-    // Soul has time to place each piece instead of firing a stack at once.
-    if(!sitting&&!pet.classList.contains('video-playing')&&pet.dataset.pose==='idle'){
-      const stamp=seq;pose('wave');
-      setTimeout(()=>{if(seq===stamp&&pet.dataset.pose==='wave')rest()},times.wave);
-    }
+    // A stationary Soul places one real card at a time.
     launchProp(next);
-    if(pending.size)propTimer=setTimeout(drainProps,420);
+    if(pending.size)propTimer=setTimeout(drainProps,Math.max(150,landingUntil-performance.now()+180));
   }
   function setupProps(){
     if(reduced.matches||!('IntersectionObserver' in window)||!Element.prototype.animate)return;
@@ -88,12 +84,95 @@
     },{passive:true});
   }
 
-  let seq=0,chapter='',sitting=false,hasWalked=false,dismissed=false,timer,started=false,manualUntil=0,x=0,y=0,ground=null,facing='right',roamTimer;
-  const sprite=n=>'/soul/'+n+'.webp';
-  for(const n of ['idle','idle-side-left','idle-side-right','wave-left','wave-right','walk-left','walk-right','sitdown-left','sitdown-right','sitting-left','sitting-right','stand-left','stand-right']){let p=new Image();p.src=sprite(n)}
+  // One actor, one action at a time. The original front sprites remain unchanged.
+  let seq=0,chapter='',sitting=false,dismissed=false,timer,started=false,x=0;
+  let facing='right',orientation='front',busy=false,roamTimer,pendingGreeting=false;
+  let manualUntil=0,frameRequest=0,finishTravel=null;
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const sprite=n=>'/soul/'+n+'.webp'+(/-(left|right)$/.test(n)?'?v=atlas-2':'');
+  const sidePoses=['walk','idle-side','sitdown','sitting','stand','turn','face'];
+  for(const n of ['idle','wave','celebrate','bow',...sidePoses.flatMap(p=>[p+'-left',p+'-right'])]){
+    const preload=new Image();preload.src=sprite(n)
+  }
   function size(){return actor.getBoundingClientRect().width||108}
   function headerBottom(){return document.querySelector('.top')?.getBoundingClientRect().bottom||0}
-  function pose(name){if(name==='walk')hasWalked=true;const side=name==='idle-side'?name+'-'+facing:['walk','wave','sitdown','sitting','stand'].includes(name)?name+'-'+facing:name;image.src=sprite(side);pet.dataset.pose=name}
+  function pose(name,side=facing){
+    const file=sidePoses.includes(name)?name+'-'+side:name;
+    const url=sprite(file);
+    if(image.getAttribute('src')!==url)image.src=url;
+    pet.dataset.pose=name;pet.dataset.facing=side;
+  }
+  function place(value){
+    x=value;pet.style.setProperty('--pet-x',x+'px');layoutSpeech();
+  }
+  function bounds(){return [8,Math.max(8,innerWidth-size()-8)]}
+  const alive=id=>id===seq&&!reduced.matches&&!document.hidden&&!pet.classList.contains('video-playing');
+  async function pause(ms,id){await wait(ms);return alive(id)}
+  function rest(){pose(sitting?'sitting':orientation==='front'?'idle':'idle-side',facing)}
+  function cancelMotion(){
+    ++seq;cancelAnimationFrame(frameRequest);frameRequest=0;
+    if(finishTravel){const resolve=finishTravel;finishTravel=null;resolve(false)}
+    orientation='front';sitting=false;busy=false;rest();
+    if(started)place(clamp(x,...bounds()));
+  }
+  async function turnFront(id){
+    if(orientation==='front')return alive(id);
+    pose('face',facing);if(!await pause(times.turn,id))return false;
+    orientation='front';rest();return true;
+  }
+  async function turnSide(side,id){
+    if(orientation===side)return alive(id);
+    if(!await turnFront(id))return false;
+    facing=side;pose('turn',side);
+    if(!await pause(times.turn,id))return false;
+    orientation=side;rest();return true;
+  }
+  async function standUp(id){
+    if(!sitting)return alive(id);
+    pose('stand',facing);if(!await pause(times.stand,id))return false;
+    sitting=false;rest();return true;
+  }
+  async function sitDown(id){
+    if(sitting)return true;
+    if(!await turnSide(facing,id))return false;
+    pose('sitdown',facing);if(!await pause(times.sitdown,id))return false;
+    sitting=true;rest();return true;
+  }
+  async function walkTo(goal,id){
+    goal=clamp(goal,...bounds());
+    const start=x,delta=goal-start;
+    if(Math.abs(delta)<12)return alive(id);
+    if(!await standUp(id)||!await turnSide(delta>0?'right':'left',id))return false;
+    pose('walk',facing);
+    // Match the short Atlas stride to real travel. No easing slide or CSS
+    // perspective trick; direction-specific rendered clips turn before walking.
+    const speed=size()*.39, duration=Math.max(550,Math.abs(delta)/speed*1000);
+    const ok=await new Promise(resolve=>{
+      finishTravel=resolve;let began;
+      function tick(now){
+        if(!alive(id)){finishTravel=null;resolve(false);return}
+        began??=now;
+        const t=Math.min(1,(now-began)/duration);
+        place(start+delta*t);
+        if(t<1)frameRequest=requestAnimationFrame(tick);
+        else{finishTravel=null;frameRequest=0;resolve(true)}
+      }
+      frameRequest=requestAnimationFrame(tick);
+    });
+    if(ok)rest();return ok;
+  }
+  function randomDestination(){
+    const [lo,hi]=bounds(),w=size();
+    const direction=x<lo+w*.6?1:x>hi-w*.6?-1:Math.random()<.5?-1:1;
+    const available=direction>0?hi-x:x-lo;
+    return clamp(x+direction*Math.min(available,rand(w*.65,w*1.5)),lo,hi);
+  }
+  async function frontGesture(name,id){
+    if(!await standUp(id)||!await turnFront(id))return false;
+    pose(name);
+    if(!await pause(times[name]||1200,id))return false;
+    rest();return true;
+  }
   function speak(t,m,explicit=false){
     topic.textContent=t;line.textContent=m;
     if(explicit)dismissed=false;
@@ -107,16 +186,9 @@
     const probe=innerHeight*.45;
     return sections.filter(s=>s.getBoundingClientRect().top<probe).at(-1)?.dataset.soulChapter||'intro';
   }
-  // Soul lives on the bottom edge of the viewport, never in the reading area.
-  // Chapters choose a side horizontally; scrolling cannot change his height.
-  function pickLedge(ch){
-    const w=size(), right=innerWidth-w-12;
-    const onLeft=ch==='features'||ch==='commands';
-    return {x:onLeft?12:right,ground:innerHeight-12};
-  }
   function layoutSpeech(){
     const w=size(), bw=Math.min(248,innerWidth-w-22), head=headerBottom();
-    y=pet.getBoundingClientRect().top;
+    const y=pet.getBoundingClientRect().top;
     pet.style.setProperty('--talk-width',bw+'px');
     const estimated=Math.max(bubble.offsetHeight||0,88);
     let bx,by;
@@ -132,86 +204,98 @@
     bx=clamp(bx,8,innerWidth-bw-8);
     pet.style.setProperty('--talk-x',bx-x+'px');pet.style.setProperty('--talk-y',by-y+'px');
   }
-  function moveTo(ledge,asSit=false,instant=false){
-    const w=size(),goal=clamp(ledge.x,6,innerWidth-w-6),distance=Math.abs(goal-x);
-    const duration=instant||reduced.matches?0:clamp(distance/88,1.8,15);
-    if(distance>12)facing=goal>x?'right':'left';
-    pet.dataset.facing=facing;ground=ledge;x=goal;
-    pet.style.setProperty('--pet-x',x+'px');
-    pet.style.setProperty('--pet-transition',duration+'s');
-    layoutSpeech();
-    return duration*1000;
+  function scheduleRoam(delay=rand(6000,14500)){
+    clearTimeout(roamTimer);
+    if(!started||reduced.matches)return;
+    roamTimer=setTimeout(roam,delay);
   }
-  function rest(){pose(sitting?'sitting':hasWalked?'idle-side':'idle')}
-  async function stand(id){
-    if(!sitting)return true;sitting=false;
-    pose(reduced.matches?'idle':'stand');if(ground)moveTo(ground,false);
-    if(!reduced.matches)await wait(times.stand);
-    return id===seq;
-  }
-  async function gesture(name){
-    manualUntil=performance.now()+3200;const id=++seq;
-    speak(...phrases[name==='sit'&&sitting?'stand':name],true);
-    if(name==='sit'){
-      if(sitting){if(!await stand(id))return}
-      else{pose(reduced.matches?'sitting':'sitdown');if(ground)moveTo(ground,true);if(!reduced.matches)await wait(times.sitdown);if(id!==seq)return;sitting=true}
-      if(id===seq)rest();return;
-    }
-    if(!await stand(id)||id!==seq)return;
-    if(name==='walk'){
-      const travel=moveTo({x:x>innerWidth/2?12:innerWidth-size()-12,ground:ground?.ground||innerHeight-12},false);
-      pose(reduced.matches?'idle':'walk');
-      if(!reduced.matches)await wait(travel||times.walk);
-    }else{
-      pose(reduced.matches?'idle':name);
-      if(!reduced.matches)await wait(times[name]||1200);
-    }
-    if(id===seq)rest();
-  }
-  async function present(ch,first=false){
-    const id=++seq,[t,m,gestureName]=messages[ch],next=pickLedge(ch);
-    if(!await stand(id)||id!==seq)return;
-    if(first){
-      x=next.x<innerWidth/2?-size():innerWidth+size();
-      pet.style.setProperty('--pet-x',x+'px');pet.classList.add('is-present');await wait(70);
-    }
-    const travel=moveTo(next,false);
-    pose(reduced.matches?'idle':'walk');speak(t,m);
-    if(!reduced.matches)await wait(travel||times.walk);
-    if(id!==seq)return;
-    if(gestureName==='sitting'){
-      pose(reduced.matches?'sitting':'sitdown');moveTo(next,true);
-      if(!reduced.matches)await wait(times.sitdown);
-      if(id!==seq)return;sitting=true;rest();
-    }else{
-      pose(reduced.matches?'idle':gestureName);
-      if(!reduced.matches)await wait(times[gestureName]||1200);
-      if(id===seq)rest();
-    }
-  }
+  // Scroll never changes Soul's floor or interrupts a step. The latest
+  // chapter is presented when the current animation is finished.
   function refresh(){
-    if(!started||performance.now()<manualUntil)return;
-    const ch=chooseChapter();
-    if(ch!==chapter){chapter=ch;present(ch);return}
-    // Remain on the same bottom rail while the page moves behind Soul.
+    if(!started)return;
     layoutSpeech();
+    if(busy||performance.now()<manualUntil||document.hidden||pet.classList.contains('video-playing'))return;
+    const ch=chooseChapter();
+    if(ch!==chapter){chapter=ch;present(ch)}
   }
-  function schedule(){clearTimeout(timer);timer=setTimeout(refresh,180)}
+  function schedule(){clearTimeout(timer);timer=setTimeout(refresh,250)}
+  async function perform(fn){
+    if(busy||reduced.matches||document.hidden||pet.classList.contains('video-playing'))return;
+    busy=true;clearTimeout(roamTimer);const id=++seq;
+    try{await fn(id)}finally{
+      if(id===seq){
+        busy=false;rest();drainProps();
+        if(pendingGreeting){pendingGreeting=false;greet();return}
+        refresh();if(!busy)scheduleRoam(sitting?rand(11000,23000):rand(6000,14500));
+      }
+    }
+  }
+  function present(ch){
+    const [t,m,gestureName]=messages[ch];
+    speak(t,m);
+    if(reduced.matches||performance.now()<landingUntil){scheduleRoam(2000);return}
+    if(gestureName==='sitting')perform(id=>sitDown(id));
+    else if(ch==='intro')perform(id=>frontGesture('wave',id));
+    else scheduleRoam(rand(5500,9000)); // Let the visitor read.
+  }
+  function greet(){
+    if(reduced.matches)return;
+    if(busy||performance.now()<landingUntil){pendingGreeting=true;scheduleRoam(1200);return}
+    perform(id=>frontGesture('wave',id));
+  }
   actor.addEventListener('click',()=>{
     const [t,m]=greetings[Math.floor(Math.random()*greetings.length)];
-    speak(t,m,true);manualUntil=performance.now()+times.wave;
-    pose(reduced.matches?'idle':'wave');
-    if(!reduced.matches)setTimeout(()=>{if(pet.dataset.pose==='wave')rest()},times.wave);
+    speak(t,m,true);manualUntil=performance.now()+2000;greet();setTimeout(refresh,2100);
   });
   $('roamer-hide').addEventListener('click',()=>{
     dismissed=true;bubble.hidden=true;actor.setAttribute('aria-expanded','false');
     actor.focus({preventScroll:true});
   });
-  // No speech bubble covering playback: Soul steps aside during either video.
-  for(const v of videos){v.addEventListener('play',()=>{pet.classList.add('video-playing')});['pause','ended'].forEach(n=>v.addEventListener(n,()=>{if(videos.every(a=>a.paused||a.ended))pet.classList.remove('video-playing');schedule()}))}
-  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',()=>{if(started){x=clamp(x,6,innerWidth-size()-6);pet.style.setProperty('--pet-x',x+'px');layoutSpeech()}schedule()},{passive:true});
+  for(const v of videos){
+    v.addEventListener('play',()=>{pet.classList.add('video-playing');cancelMotion();clearTimeout(roamTimer)});
+    ['pause','ended'].forEach(n=>v.addEventListener(n,()=>{
+      if(videos.every(a=>a.paused||a.ended)){pet.classList.remove('video-playing');scheduleRoam();schedule()}
+    }));
+  }
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',()=>{if(started)cancelMotion();scheduleRoam();schedule()},{passive:true});
   addEventListener('pageshow',schedule);
-  function start(){if(started)return;if(document.querySelector('.soul-transition')){setTimeout(start,250);return}started=true;propsReadyAt=performance.now()+1050;chapter=chooseChapter();present(chapter,true);setTimeout(drainProps,1050)}
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){cancelMotion();clearTimeout(roamTimer)}
+    else{scheduleRoam();schedule()}
+  });
+  reduced.addEventListener('change',()=>{cancelMotion();clearTimeout(roamTimer);scheduleRoam();schedule()});
+  function start(){
+    if(started)return;
+    if(document.querySelector('.soul-transition')){setTimeout(start,250);return}
+    started=true;propsReadyAt=performance.now()+1050;chapter=chooseChapter();
+    const [lo,hi]=bounds();
+    place(hi);rest();pet.classList.add('is-present');present(chapter);setTimeout(drainProps,1050);
+    scheduleRoam();
+  }
+  // Unscripted weighted actions; no repeated travel across the entire screen,
+  // no unsolicited speech, and seated Soul stays seated for a real pause.
+  function roam(){
+    if(!started||reduced.matches)return;
+    if(busy||document.hidden||pet.classList.contains('video-playing')||
+       performance.now()<Math.max(manualUntil,landingUntil)){scheduleRoam(1600);return}
+    if(pendingGreeting){pendingGreeting=false;greet();return}
+    const r=Math.random();
+    perform(async id=>{
+      if(sitting){
+        if(r<.30)return;
+        if(!await standUp(id))return;
+        if(r>.55)await walkTo(randomDestination(),id);
+        else await turnFront(id);
+      }else if(r<.48){
+        await walkTo(randomDestination(),id);
+        if(alive(id)&&Math.random()<.55){if(await pause(rand(500,1100),id))await turnFront(id)}
+      }else if(r<.66)await sitDown(id);
+      else if(r<.83)await frontGesture('wave',id);
+      else if(r<.92)await frontGesture('celebrate',id);
+      else if(orientation!=='front')await turnFront(id);
+    });
+  }
   setupProps();
   setTimeout(start,400);
   for(const button of document.querySelectorAll('[data-soul-play]')){
@@ -223,17 +307,4 @@
     v.addEventListener('play',()=>{button.hidden=true;finishProp(card)});
     for(const event of ['pause','ended'])v.addEventListener(event,()=>{button.hidden=false});
   }
-  // Soul spends most of the visit at rest, then chooses a small unscripted action.
-  async function roam(){
-    clearTimeout(roamTimer);
-    roamTimer=setTimeout(async()=>{
-      if(!started||reduced.matches||document.hidden||pet.classList.contains('video-playing')||performance.now()<Math.max(manualUntil,landingUntil)){
-        roam();return;
-      }
-      const choices=['wave','sit','walk','stand'];
-      await gesture(choices[Math.floor(Math.random()*choices.length)]);
-      roam();
-    },14000+Math.random()*10000);
-  }
-  roam();
 })();
