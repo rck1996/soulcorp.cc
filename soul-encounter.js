@@ -12,7 +12,7 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   let busy=false, greeted=false, serial=0, active=false;
-  const assets={idle:'/soul/idle.webp',walk:'/soul/walk.webp',wave:'/soul/wave.webp',celebrate:'/soul/celebrate.webp'};
+  const assets={idle:'/soul/idle.webp',walk:'/soul/walk-right.webp?v=atlas-2',face:'/soul/face-right.webp?v=atlas-2',wave:'/soul/wave.webp',celebrate:'/soul/celebrate.webp'};
   for(const src of Object.values(assets)){const preload=new Image();preload.src=src}
   function pose(name){image.src=assets[name]}
   function say(who,what){
@@ -30,7 +30,8 @@
       if(!active){
         scene.dataset.state='entering';pose('walk');await wait(900);
         if(token!==serial)return;
-        scene.dataset.state='present';active=true;
+        scene.dataset.state='present';active=true;pose('face');await wait(450);
+        if(token!==serial)return;
       }else await wait(120);
       pose('wave');say('SOUL','Hey, Living Dot!');await wait(1840);
       if(token!==serial)return;
