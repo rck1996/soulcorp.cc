@@ -6,11 +6,11 @@
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const times={wave:1875,walk:900,run:700,celebrate:1875,bow:1155,sitdown:1250,stand:1000};
   const messages={
-    intro:['HELLO','Hey, I’m Soul! Let me put my first video right here for you.','wave'],
-    features:['ABILITIES','Let me lay out a few things I can do for you.','wave'],
-    desktop:['DESKTOP LIFE','Here’s my wardrobe! I’ll sit down here while you take a look.','sitting'],
-    commands:['COMMANDS','I brought another video. Watch how I handle your commands!','bow'],
-    friends:['FRIENDS','These are my friends from Soulcorp. Thanks for spending time with me!','celebrate']
+    intro:['HELLO','Hey, I’m Soul! Come see what I can do.','wave'],
+    features:['ABILITIES','Here are a few ways I can help around your desktop.','wave'],
+    desktop:['DESKTOP LIFE','Take a look at me in the Windows demo.','sitting'],
+    commands:['DEMOS','These are real development demos of Soul in action.','bow'],
+    friends:['FRIENDS','Thanks for stopping by. Meet my friends at Soulcorp!','celebrate']
   };
   const phrases={wave:['HELLO','Hello there!'],walk:['WALK','I’ll go over here.'],run:['RUN','Race you!'],sit:['REST','This looks like a nice place to sit.'],stand:['READY','Time to get moving!'],celebrate:['CELEBRATE','We did it!'],bow:['BOW','At your service!']};
   let dialogueTimer;
