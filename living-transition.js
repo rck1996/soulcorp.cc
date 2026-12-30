@@ -42,7 +42,7 @@
   // Find the actual dot in the selected product wordmark, even when the
   // user activates the stretched card link or its separate CTA.
   function findOrigin(link) {
-    return link.querySelector('.project-dot') ||
+    return link.querySelector('.project-dot, .brand .accent') ||
       link.closest('.card, .subproject')?.querySelector('.project-dot');
   }
   async function measureOrigin(link) {
@@ -116,7 +116,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (screen !== overlay) return;
         const dot = document.querySelector('.detail-copy h1 .project-dot') ||
-          document.querySelector('.top .brand .project-dot');
+          document.querySelector('.top .brand .accent');
         if (dot) {
           // Destination wordmark is visible before the orange screen contracts.
           window.scrollTo({top:0,behavior:'instant'});

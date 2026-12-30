@@ -90,6 +90,7 @@ html.soul-going{scrollbar-gutter:stable}
 /* V6: continuous growth directly out of the selected punctuation. */
 .card:has(.card-link:hover){transform:none}
 .project-dot.dot-in-transit{background:transparent}
+.brand .accent.dot-in-transit{color:transparent}
 .soul-transition{touch-action:none;overscroll-behavior:contain;width:100vw;height:100dvh}
 .soul-transition.opening .soul-transition-field{
   transition:none;
