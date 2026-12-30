@@ -9,8 +9,8 @@
     intro:['HELLO','Hey, I’m Soul! Come see what I can do.','wave'],
     features:['ABILITIES','Here are a few ways I can help around your desktop.','wave'],
     desktop:['DESKTOP LIFE','Take a look at me in the Windows demo.','sitting'],
-    commands:['DEMOS','These are real development demos of Soul in action.','bow'],
-    friends:['FRIENDS','Thanks for stopping by. Meet my friends at Soulcorp!','celebrate']
+    commands:['DEMOS','These are real development demos of Soul in action.','wave'],
+    friends:['FRIENDS','Thanks for stopping by. Meet my friends at Soulcorp!','stand']
   };
   const phrases={wave:['HELLO','Hello there!'],walk:['WALK','I’ll go over here.'],sit:['REST','This looks like a nice place to sit.'],stand:['READY','Time to get moving!'],celebrate:['CELEBRATE','We did it!'],bow:['BOW','At your service!']};
   const greetings=[['HELLO','Hey, good to see you!'],['HOWDY','I’m here if you need me.'],['SOUL','Take your time. I’ll be around.']];
@@ -88,12 +88,12 @@
     },{passive:true});
   }
 
-  let seq=0,chapter='',sitting=false,dismissed=false,timer,started=false,manualUntil=0,x=0,y=0,ground=null,facing='right',roamTimer;
+  let seq=0,chapter='',sitting=false,hasWalked=false,dismissed=false,timer,started=false,manualUntil=0,x=0,y=0,ground=null,facing='right',roamTimer;
   const sprite=n=>'/soul/'+n+'.webp';
-  for(const n of ['idle','wave','walk','run','celebrate','bow','sitting','sitdown','stand']){let p=new Image();p.src=sprite(n)}
+  for(const n of ['idle','idle-side-left','idle-side-right','wave-left','wave-right','walk-left','walk-right','sitdown-left','sitdown-right','sitting-left','sitting-right','stand-left','stand-right']){let p=new Image();p.src=sprite(n)}
   function size(){return actor.getBoundingClientRect().width||108}
   function headerBottom(){return document.querySelector('.top')?.getBoundingClientRect().bottom||0}
-  function pose(name){image.src=sprite(name);pet.dataset.pose=name}
+  function pose(name){if(name==='walk')hasWalked=true;const side=name==='idle-side'?name+'-'+facing:['walk','wave','sitdown','sitting','stand'].includes(name)?name+'-'+facing:name;image.src=sprite(side);pet.dataset.pose=name}
   function speak(t,m,explicit=false){
     topic.textContent=t;line.textContent=m;
     if(explicit)dismissed=false;
@@ -142,7 +142,7 @@
     layoutSpeech();
     return duration*1000;
   }
-  function rest(){pose(sitting?'sitting':'idle')}
+  function rest(){pose(sitting?'sitting':hasWalked?'idle-side':'idle')}
   async function stand(id){
     if(!sitting)return true;sitting=false;
     pose(reduced.matches?'idle':'stand');if(ground)moveTo(ground,false);
@@ -159,8 +159,8 @@
     }
     if(!await stand(id)||id!==seq)return;
     if(name==='walk'){
-      pose(reduced.matches?'idle':'walk');
       const travel=moveTo({x:x>innerWidth/2?12:innerWidth-size()-12,ground:ground?.ground||innerHeight-12},false);
+      pose(reduced.matches?'idle':'walk');
       if(!reduced.matches)await wait(travel||times.walk);
     }else{
       pose(reduced.matches?'idle':name);
@@ -175,8 +175,8 @@
       x=next.x<innerWidth/2?-size():innerWidth+size();
       pet.style.setProperty('--pet-x',x+'px');pet.classList.add('is-present');await wait(70);
     }
-    pose(reduced.matches?'idle':'walk');
-    const travel=moveTo(next,false);speak(t,m);
+    const travel=moveTo(next,false);
+    pose(reduced.matches?'idle':'walk');speak(t,m);
     if(!reduced.matches)await wait(travel||times.walk);
     if(id!==seq)return;
     if(gestureName==='sitting'){
@@ -230,7 +230,7 @@
       if(!started||reduced.matches||document.hidden||pet.classList.contains('video-playing')||performance.now()<Math.max(manualUntil,landingUntil)){
         roam();return;
       }
-      const choices=['wave','sit','walk','celebrate','bow'];
+      const choices=['wave','sit','walk','stand'];
       await gesture(choices[Math.floor(Math.random()*choices.length)]);
       roam();
     },14000+Math.random()*10000);
