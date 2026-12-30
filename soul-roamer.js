@@ -87,7 +87,7 @@
   // One actor, one action at a time. The original front sprites remain unchanged.
   let seq=0,chapter='',sitting=false,dismissed=false,timer,started=false,x=0;
   let facing='right',orientation='front',busy=false,roamTimer,pendingGreeting=false;
-  let manualUntil=0,frameRequest=0,finishTravel=null;
+  let manualUntil=0,frameRequest=0,finishTravel=null,lastWalk=0,viewportWidth=innerWidth;
   const rand=(a,b)=>a+Math.random()*(b-a);
   const sprite=n=>'/soul/'+n+'.webp'+(/-(left|right)$/.test(n)?'?v=atlas-2':'');
   const sidePoses=['walk','idle-side','sitdown','sitting','stand','turn','face'];
@@ -159,7 +159,7 @@
       }
       frameRequest=requestAnimationFrame(tick);
     });
-    if(ok)rest();return ok;
+    if(ok){lastWalk=performance.now();rest()}return ok;
   }
   function randomDestination(){
     const [lo,hi]=bounds(),w=size();
@@ -187,6 +187,7 @@
     return sections.filter(s=>s.getBoundingClientRect().top<probe).at(-1)?.dataset.soulChapter||'intro';
   }
   function layoutSpeech(){
+    if(bubble.hidden)return;
     const w=size(), bw=Math.min(248,innerWidth-w-22), head=headerBottom();
     const y=pet.getBoundingClientRect().top;
     pet.style.setProperty('--talk-width',bw+'px');
@@ -204,7 +205,7 @@
     bx=clamp(bx,8,innerWidth-bw-8);
     pet.style.setProperty('--talk-x',bx-x+'px');pet.style.setProperty('--talk-y',by-y+'px');
   }
-  function scheduleRoam(delay=rand(6000,14500)){
+  function scheduleRoam(delay=rand(3200,6500)){
     clearTimeout(roamTimer);
     if(!started||reduced.matches)return;
     roamTimer=setTimeout(roam,delay);
@@ -225,8 +226,8 @@
     try{await fn(id)}finally{
       if(id===seq){
         busy=false;rest();drainProps();
-        if(pendingGreeting){pendingGreeting=false;greet();return}
-        refresh();if(!busy)scheduleRoam(sitting?rand(11000,23000):rand(6000,14500));
+        if(pendingGreeting){pendingGreeting=false;greet(false);return}
+        refresh();if(!busy)scheduleRoam(sitting?rand(5500,8500):rand(3200,6500));
       }
     }
   }
@@ -236,12 +237,12 @@
     if(reduced.matches||performance.now()<landingUntil){scheduleRoam(2000);return}
     if(gestureName==='sitting')perform(id=>sitDown(id));
     else if(ch==='intro')perform(id=>frontGesture('wave',id));
-    else scheduleRoam(rand(5500,9000)); // Let the visitor read.
+    else scheduleRoam(rand(3000,5500)); // Let the visitor read.
   }
-  function greet(){
+  function greet(walkFirst=true){
     if(reduced.matches)return;
     if(busy||performance.now()<landingUntil){pendingGreeting=true;scheduleRoam(1200);return}
-    perform(id=>frontGesture('wave',id));
+    perform(async id=>{if(walkFirst&&!await walkTo(randomDestination(),id))return;await frontGesture('wave',id)});
   }
   actor.addEventListener('click',()=>{
     const [t,m]=greetings[Math.floor(Math.random()*greetings.length)];
@@ -258,7 +259,11 @@
     }));
   }
   addEventListener('scroll',schedule,{passive:true});
-  addEventListener('resize',()=>{if(started)cancelMotion();scheduleRoam();schedule()},{passive:true});
+  addEventListener('resize',()=>{
+    // Mobile address bars change viewport height during scroll; never cancel a walk for that.
+    if(Math.abs(innerWidth-viewportWidth)>3){viewportWidth=innerWidth;if(started)cancelMotion();scheduleRoam(1200)}
+    layoutSpeech();schedule();
+  },{passive:true});
   addEventListener('pageshow',schedule);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){cancelMotion();clearTimeout(roamTimer)}
@@ -270,8 +275,13 @@
     if(document.querySelector('.soul-transition')){setTimeout(start,250);return}
     started=true;propsReadyAt=performance.now()+1050;chapter=chooseChapter();
     const [lo,hi]=bounds();
-    place(hi);rest();pet.classList.add('is-present');present(chapter);setTimeout(drainProps,1050);
-    scheduleRoam();
+    place(hi);rest();pet.classList.add('is-present');
+    const [t,m,gestureName]=messages[chapter];speak(t,m);setTimeout(drainProps,1050);
+    // A visible first walk happens on every visit, without waiting for RNG.
+    if(!reduced.matches)perform(async id=>{
+      if(!await walkTo(Math.max(lo,hi-size()*.92),id))return;
+      if(gestureName==='sitting')await sitDown(id);else await turnFront(id);
+    });
   }
   // Unscripted weighted actions; no repeated travel across the entire screen,
   // no unsolicited speech, and seated Soul stays seated for a real pause.
@@ -279,20 +289,19 @@
     if(!started||reduced.matches)return;
     if(busy||document.hidden||pet.classList.contains('video-playing')||
        performance.now()<Math.max(manualUntil,landingUntil)){scheduleRoam(1600);return}
-    if(pendingGreeting){pendingGreeting=false;greet();return}
+    if(pendingGreeting){pendingGreeting=false;greet(false);return}
     const r=Math.random();
     perform(async id=>{
       if(sitting){
-        if(r<.30)return;
         if(!await standUp(id))return;
-        if(r>.55)await walkTo(randomDestination(),id);
-        else await turnFront(id);
-      }else if(r<.48){
+        await walkTo(randomDestination(),id);
+        if(alive(id))await turnFront(id);
+      }else if(r<.63||performance.now()-lastWalk>8500){
         await walkTo(randomDestination(),id);
         if(alive(id)&&Math.random()<.55){if(await pause(rand(500,1100),id))await turnFront(id)}
-      }else if(r<.66)await sitDown(id);
-      else if(r<.83)await frontGesture('wave',id);
-      else if(r<.92)await frontGesture('celebrate',id);
+      }else if(r<.76)await sitDown(id);
+      else if(r<.90)await frontGesture('wave',id);
+      else if(r<.96)await frontGesture('celebrate',id);
       else if(orientation!=='front')await turnFront(id);
     });
   }
