@@ -17,15 +17,13 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const lines={
     hello:['HELLO','Hey, I’m the Living Dot. Come with me; I’ll show you what we’re building.'],
-    products:['WORLDS','Six products, six ways to create, play and explore. Every one has a soul.'],
-    soulcity:['PLAY','Welcome to soulcity. Build your own little world, meet friends and find new adventures.'],
-    syntaxis:['CREATE','Meet syntaxis. What if a document could think in diagrams, data and code?'],
+    products:['FOUR PROJECTS','Four ideas made tangible: organize, play, browse and make your desktop feel alive.'],
+    city:['PLAY','Welcome to city. Meet friends, make a room your own and find a game to play together.'],
     ito:['ORGANIZE','This is ito. A quieter place for your plans, projects and everything that matters.'],
-    blank:['EXPLORE','blank gives you room to explore the web your way, without the noise.'],
-    draft:['DESIGN','With draft, a rough idea can become a real interface and a reusable design system.'],
+    blank:['BROWSE','blank gives you room to explore the web your way, with tools you choose.'],
     soul:['ASSIST','Meet soul, my cousin on your desktop. Dress it up and ask it to help with your computer.'],
-    row1:['PLAY + CREATE','A world to live in and a place for your ideas. That’s soulcity and syntaxis.'],
-    row2:['MAKE IT YOURS','Organize with ito, explore with blank, and turn ideas into interfaces with draft.'],
+    row1:['PLAY + ASSIST','Meet friends in city, or ask soul to help with a task on your desktop.'],
+    row2:['MAKE IT YOURS','Organize your day with ito, and shape your own browsing space with blank.'],
     studio:['STUDIO','We’re an independent creative studio. Useful software can have a personality, too.'],
     goodbye:['SEE YOU','That’s our little universe for now. Thanks for exploring it with me!']
   };
@@ -74,8 +72,8 @@
     if(hover)return cardName(hover.el);
     const titles=at.map(({el})=>cardName(el));
     if(titles.length===1)return titles[0];
-    if(titles.includes('soulcity')&&titles.includes('syntaxis'))return 'row1';
-    if(titles.includes('ito')||titles.includes('blank')||titles.includes('draft'))return 'row2';
+    if(titles.includes('city')&&titles.includes('soul'))return 'row1';
+    if(titles.includes('ito')&&titles.includes('blank'))return 'row2';
     return titles[0];
   }
   function update(){

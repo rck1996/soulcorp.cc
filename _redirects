@@ -1,0 +1,7 @@
+/soulcity /city/ 301
+/soulcity/ /city/ 301
+/soulcity/* /city/:splat 301
+/syntaxis / 301
+/syntaxis/* / 301
+/draft / 301
+/draft/* / 301
