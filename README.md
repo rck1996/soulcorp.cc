@@ -41,3 +41,5 @@ python tools/pack-soul-profiles.py /tmp/soul-profiles soul
 ```
 
 Los perfiles WebP tienen 271×271 px, fondo transparente, 24 fotogramas por ciclo de caminata, giros interpolados y poses de sentado/de pie. Se conserva el acabado frontal de la portada.
+
+Ito support center: in development, including a private ticket history and separately authorized staff access with MFA. Not a live support channel yet; native journals and recovery phrases are outside its scope.
