@@ -1,13 +1,12 @@
 /* Living Dot: a small orange point becomes a full-screen face between worlds. */
 (() => {
   const products = {
-    '/soulcity/': ['soulcity', 'Play'],
-    '/syntaxis/': ['syntaxis', 'Create'],
+    '/': ['soulcorp', 'Home'],
     '/ito/': ['ito', 'Organize'],
-    '/blank/': ['blank', 'Explore'],
-    '/draft/': ['draft', 'Design'],
+    '/city/': ['city', 'Play'],
     '/soul/': ['soul', 'Assist'],
-    '/soulcity/one-soul/': ['ØNE SØUL', 'Adventure']
+    '/blank/': ['blank', 'Browse'],
+    '/city/one-soul/': ['ØNE SØUL', 'Adventure']
   };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const key = 'soulcorp-living-arrival-v1';
@@ -116,7 +115,8 @@
       overlay.classList.add('arriving');
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (screen !== overlay) return;
-        const dot = document.querySelector('.detail-copy h1 .project-dot');
+        const dot = document.querySelector('.detail-copy h1 .project-dot') ||
+          document.querySelector('.top .brand .project-dot');
         if (dot) {
           // Destination wordmark is visible before the orange screen contracts.
           window.scrollTo({top:0,behavior:'instant'});
