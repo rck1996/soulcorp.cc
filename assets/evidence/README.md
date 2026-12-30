@@ -2,6 +2,8 @@
 
 These images are product captures copied into the Soulcorp site from their source repositories. They are not generated illustrations.
 
+The previous Ito native captures are historical QA references only. The public Ito page and catalog feature the web preview; Android and Windows are coming soon. The separate editorial artwork in `assets/ito-web-editorial.svg` and its social PNG is illustration, not a product screenshot.
+
 | Project | Capture source | Source revision | Notes |
 | --- | --- | --- | --- |
 | ito. / Android | `rck1996/Ito.` → `artifacts/screenshots/s25-plus/` and `artifacts/screenshots/tab-s8/` | `871c8139f7618de9eb7fe96e8606b34214352e42` | Captured from Android apps on an S25+ and Tab S8. Visible records are labeled synthetic QA data in the source README. |

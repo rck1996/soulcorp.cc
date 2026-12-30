@@ -18,6 +18,14 @@ Desde la raíz del repositorio inicia un servidor estático, por ejemplo: `pytho
 
 Las fichas usan la documentación de producto de sus repositorios. Las capturas indican cuando muestran cuentas de prueba o datos sintéticos.
 
+### Ito web
+
+- Ficha pública: https://soulcorp.cc/ito/.
+- Vista previa web: https://ito.soulcorp.cc/app/. Demo y espacio local separados; los cambios locales se conservan en ese navegador, no son un backup cifrado nativo ni una sincronización en la nube.
+- Portal de cuenta independiente: https://ito.soulcorp.cc/.
+- Android y Windows se anuncian como **Próximamente**; no se ofrecen descargas ni se promete sincronización bidireccional con la web.
+- Las ilustraciones editoriales de Ito no son capturas de la interfaz. Las capturas nativas en `assets/evidence/ito/` se conservan como registro histórico de QA, no como prueba de una versión disponible actualmente.
+
 ## Publicación
 
 Cloudflare Pages está conectado a `rck1996/soulcorp.cc`. Cada push a `main` publica el sitio automáticamente. Es un sitio estático, sin paso de compilación.
