@@ -21,8 +21,8 @@ Las fichas usan la documentación de producto de sus repositorios. Las capturas 
 ### Ito web
 
 - Ficha pública: https://soulcorp.cc/ito/.
-- Vista previa web 10: https://ito.soulcorp.cc/app/. Demo y espacio local separados; los cambios locales se conservan en ese navegador, no están cifrados ni se sincronizan. No usar el espacio local con datos sensibles.
-- Cuenta integrada mediante Supabase Auth, con sesión solo en memoria y enlace al portal independiente https://ito.soulcorp.cc/ para registro, confirmación y recuperación.
+- Vista previa web 13: https://ito.soulcorp.cc/app/. Demo y espacio local separados; los cambios locales se conservan en ese navegador, no están cifrados ni se sincronizan. No usar el espacio local con datos sensibles.
+- Cuenta integrada mediante Supabase Auth, con sesión persistente de hasta 30 días mediante cookie cifrada de acceso restringido; la frase y los journals descifrados permanecen en memoria, con enlace al portal independiente https://ito.soulcorp.cc/ para registro, confirmación y recuperación.
 - Visor experimental de journal nativo cifrado de solo lectura. El descifrado se hace en navegador con la frase de recuperación; no publica cambios en el bucket de producción. Validado con fixtures sintéticos; aún no validado de extremo a extremo con una cuenta real.
 - Android y Windows se anuncian como **Próximamente**; no se ofrecen descargas ni se promete sincronización bidireccional con la web.
 - La ficha y el catálogo usan `assets/evidence/ito/web-preview-10-demo.jpg`, una captura real de Chromium de la versión web 10 con datos ficticios (30 de diciembre de 2026). Las antiguas capturas nativas se conservan como registro histórico de QA, no como prueba de una versión disponible actualmente.
@@ -42,4 +42,4 @@ python tools/pack-soul-profiles.py /tmp/soul-profiles soul
 
 Los perfiles WebP tienen 271×271 px, fondo transparente, 24 fotogramas por ciclo de caminata, giros interpolados y poses de sentado/de pie. Se conserva el acabado frontal de la portada.
 
-Ito support center: in development, including a private ticket history and separately authorized staff access with MFA. Not a live support channel yet; native journals and recovery phrases are outside its scope.
+Ito support center: beta privada restringida, con historial de tickets y roles de equipo protegidos con MFA; todavía no está abierto públicamente. Los journals nativos y frases de recuperación quedan fuera de su alcance.
