@@ -2,7 +2,7 @@
 
 These images are product captures copied into the Soulcorp site from their source repositories. They are not generated illustrations.
 
-The previous Ito native captures are historical QA references only. The public Ito page and catalog feature the web preview; Android and Windows are coming soon. The archived preview 19 web screenshots below are real Chromium captures using only the explicitly labeled fictional demo workspace. They contain no user account or personal records. The responsive gallery remains historical preview 19. A separate session QA section uses exact V26 synthetic captures from a controlled two-account Chromium fixture; no real personal account or records.
+The previous Ito native captures are historical QA references only and do not depict the new native V3 candidates. Android and Windows V3 source-integrated QA builds are not public releases; final emulator/device and Windows GUI visual acceptance remain pending. The public Ito page and catalog feature the web preview; Android and Windows are coming soon. The archived preview 19 web screenshots below are real Chromium captures using only the explicitly labeled fictional demo workspace. They contain no user account or personal records. The responsive gallery remains historical preview 19. A separate session QA section uses exact V26 synthetic captures from a controlled two-account Chromium fixture; no real personal account or records.
 
 | Project | Capture source | Source revision | Notes |
 | --- | --- | --- | --- |
