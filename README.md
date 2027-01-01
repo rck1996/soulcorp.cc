@@ -36,6 +36,11 @@ Las fichas usan la documentación de producto de sus repositorios. Las capturas 
 - La sección QA de privacidad conserva evidencia histórica V26 que sigue aplicando a V30: muestra dos capturas reales Chromium móvil 390 × 844 de la versión exacta: verificación de sesión y editor sin guardar recuperado para la misma cuenta, con fixture sintético de dos cuentas. No datos reales ni certificación de dispositivo físico. PNG originales y procedencia en `assets/evidence/README.md`.
 - La ficha y el catálogo usan `assets/evidence/ito/web-v19-pc-hoy.png`. La galería de la ficha incluye capturas de celular, tablet vertical/horizontal y PC históricas de preview 19 / V3 (31 de diciembre de 2026), no de V30, Chromium y datos ficticios. Las capturas de preview 10 se conservan como histórico. Las antiguas capturas nativas se conservan como registro histórico de QA, no como prueba de una versión disponible actualmente.
 
+### Studio · diorama en Blender
+
+- La portada presenta una recreación artística del espacio creativo real, con el equipamiento modelado y decoración propuesta. Las dos iluminaciones son renders del mismo modelo, no fotografías ni una medición de la habitación.
+- `studio-room.css` y `studio-room.js` controlan el módulo; los SVG de `assets/studio/` contienen imágenes WebP comprimidas, cargadas bajo demanda. No hay servicios externos ni datos privados de compra.
+
 ## Publicación
 
 Cloudflare Pages está conectado a `rck1996/soulcorp.cc`. Cada push a `main` publica el sitio automáticamente. Es un sitio estático, sin paso de compilación.
