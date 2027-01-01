@@ -153,7 +153,7 @@
     if(paused||!visible)return;
     loading=(async()=>{
       try{
-        const response=await fetch('/assets/studio/finish-v2/living-meta.json?v=1',{cache:'force-cache'});if(!response.ok)throw Error('render assets unavailable');
+        const response=await fetch('/assets/studio/finish-v3/living-meta.json?v=1',{cache:'force-cache'});if(!response.ok)throw Error('render assets unavailable');
         meta=await response.json();const mode=stage.dataset.lighting||'day';
         await Promise.all([loadMode(mode),Promise.all(meta.atlases.map(image)).then(x=>{atlases=x;})]);activeMode=mode;phases=sequence();
         booted=true;paint();reconcile();
