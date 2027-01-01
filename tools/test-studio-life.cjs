@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const meta=JSON.parse(fs.readFileSync('assets/studio/living-meta.json'));
+const meta=JSON.parse(fs.readFileSync('assets/studio/finish-v2/living-meta.json'));
 const assetSrc=new Set([...meta.atlases,...Object.values(meta.modes).flatMap(x=>[x.background,x.curtain,...(x.cloth?.sheets||[]),...(x.session?.sheets||[]),...(x.shadow?[x.shadow.src]:[])])]);
 const tick=()=>new Promise(r=>setImmediate(r));
 function build(reduce=false,failCloth=false){
