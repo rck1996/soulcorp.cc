@@ -72,7 +72,8 @@
   }
   function drawCurtains(a,t){
     for(let i=0;i<a.pieces.length;i++){
-      const p=a.pieces[i],sway=Math.sin(t*.60+i*1.8)*.008 + Math.sin(t*.29+i)*.003;
+      // Slow, offset breezes: the rod stays fixed while the hem travels visibly.
+      const p=a.pieces[i],sway=Math.sin(t*.60+i*1.8)*.055 + Math.sin(t*.29+i)*.015;
       ctx.save();ctx.translate(p.x+p.w/2,p.y);ctx.transform(1,0,sway,1,0,0);
       ctx.drawImage(a.curtain,p.sx,p.sy,p.w,p.h,-p.w/2,0,p.w,p.h);ctx.restore();
     }
