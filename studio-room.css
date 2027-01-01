@@ -33,3 +33,15 @@
 @media(max-width:840px){.room-gallery{grid-template-columns:1fr;gap:20px}.room-aside{max-width:none}.room-index{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.room-index>div{grid-template-columns:1fr;gap:2px}.room-status{font-size:10px}.studio-room-heading{align-items:start}.room-modes{margin-bottom:20px}}
 @media(max-width:480px){.studio-room-heading{display:block;margin-bottom:18px}.room-label-right{display:none}.room-index{grid-template-columns:1fr;gap:0}.room-index>div{grid-template-columns:25px 1fr;gap:10px}.room-stage{border-radius:2px}.studio-room .room-label{font-size:10px}.room-gallery{gap:19px}}
 @media(prefers-reduced-motion:reduce){.room-stage img[data-room-mode="night"],.room-modes button{transition:none}}
+
+/* Living diorama: opaque fallback stays visible until the Blender layers are ready. */
+.room-life{position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block;opacity:0;pointer-events:none}
+.room-life.is-ready{opacity:1}
+.room-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:27px}
+.room-controls .room-modes{margin-bottom:0}
+.room-motion{font:600 11px/1.35 var(--display);color:#b5aea1;background:transparent;border:0;border-bottom:1px solid #777166;cursor:pointer;padding:10px 3px;min-height:40px}
+.room-motion:hover,.room-motion:focus-visible{color:#ff997c}
+.room-motion:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.room-modes button[data-mode="auto"]{padding-left:12px;padding-right:12px}
+@media(max-width:840px){.room-controls{margin-bottom:20px}}
+@media(max-width:480px){.room-modes button{font-size:12px;padding:9px 10px;gap:5px}.room-modes button[data-mode="auto"]{padding-left:10px;padding-right:10px}.room-controls{gap:8px}}

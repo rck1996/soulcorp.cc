@@ -39,7 +39,7 @@ Las fichas usan la documentación de producto de sus repositorios. Las capturas 
 ### Studio · diorama en Blender
 
 - La portada presenta una recreación artística del espacio creativo real, con el equipamiento modelado y decoración propuesta. Las dos iluminaciones (Golden hour y After hours) son renders de la variante cálida aprobada, con ventana, cortinas de lino y lámpara de papel. No son fotografías ni una medición de la habitación.
-- `studio-room.css` y `studio-room.js` controlan el módulo; los SVG de `assets/studio/` contienen imágenes WebP comprimidas, cargadas bajo demanda. No hay servicios externos ni datos privados de compra.
+- `studio-room.css`, `studio-room.js` y `studio-life.js` controlan el módulo. Los fondos sin personaje y las capas de cortinas y sprites proceden del Blender original. Soul recorre puntos proyectados de la sala, se sienta, saluda y se acerca a la pedalera; la pantalla y el vapor son detalles visuales silenciosos. Iluminación Auto según Santiago o manual, pausa de movimiento, respeto de movimiento reducido y suspensión fuera de pantalla. Los SVG contienen imágenes WebP comprimidas cargadas bajo demanda; se conserva la vista estática si falla la carga. No se incluyen servicios externos, audio ni datos privados de compra.
 
 ## Publicación
 
