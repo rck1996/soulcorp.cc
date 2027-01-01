@@ -16,7 +16,9 @@
     if(loadingModes.has(mode))return loadingModes.get(mode);
     const a=meta.modes[mode];if(!a)return Promise.reject(new Error('unknown mode'));
     const motion=a.cloth?Promise.all(a.cloth.sheets.map(image)).catch(()=>null):Promise.resolve(null);
-    const task=Promise.all([image(a.background),image(a.curtain),motion]).then(([bg,curtain,sheets])=>{const b={bg,curtain,pieces:a.pieces,cloth:sheets?{...a.cloth,sheets}:null};loaded.set(mode,b);loadingModes.delete(mode);return b;},e=>{loadingModes.delete(mode);throw e;});
+    const shadow=a.shadow?image(a.shadow.src).catch(()=>null):Promise.resolve(null);
+    const session=a.session?Promise.all(a.session.sheets.map(image)).catch(()=>null):Promise.resolve(null);
+    const task=Promise.all([image(a.background),image(a.curtain),motion,shadow,session]).then(([bg,curtain,sheets,shadowSheet,sessionSheets])=>{const b={bg,curtain,pieces:a.pieces,cloth:sheets?{...a.cloth,sheets}:null,shadow:shadowSheet?{...a.shadow,sheet:shadowSheet}:null,session:sessionSheets?{...a.session,sheets:sessionSheets}:null};loaded.set(mode,b);loadingModes.delete(mode);return b;},e=>{loadingModes.delete(mode);throw e;});
     loadingModes.set(mode,task);return task;
   }
   const rand=(a,b)=>a+(b-a)*Math.random();
@@ -24,8 +26,10 @@
     const p=meta.floor,home=p.home,right=p.frontRight,left=p.frontLeft,pedal=p.pedal,seat=p.ampListen;
     const idle=(group,at,duration,extra={})=>({group,from:at,to:at,duration,...extra});
     const walk=(group,from,to,duration)=>({group,from,to,duration,loop:true});
+    const c=loaded.get(activeMode)?.session;
+    const keylab=c?[idle('keylab-enter',home,c.entry.length/c.fps,{clip:'entry'}),idle('keylab-play',home,c.play.length/c.fps*2,{clip:'play',loop:true}),idle('keylab-exit',home,c.exit.length/c.fps,{clip:'exit'}),idle('idle',home,.6)]:[];
     return [
-      idle('idle',home,rand(2.8,4.7)),
+      idle('idle',home,rand(2.8,4.7)),...keylab,
       idle('wave',home,1.35),
       idle('turn-west',home,.22),
       walk('west',home,right,1.05),
@@ -63,6 +67,8 @@
     let ph=phases[phaseIndex];
     while(phaseTime>=ph.duration){phaseTime-=ph.duration;phaseIndex++;if(phaseIndex>=phases.length){phases=sequence();phaseIndex=0;}ph=phases[phaseIndex];}
     const t=Math.min(1,phaseTime/ph.duration);
+    const session=loaded.get(activeMode)?.session;
+    if(ph.clip&&session){const clip=session[ph.clip];const index=ph.loop?Math.floor(phaseTime*session.fps)%clip.length:Math.min(clip.length-1,Math.floor(t*clip.length));return {session,sessionFrame:session.frames[clip[index]],group:ph.group};}
     // Constant travel with a small ease into and out of each physical waypoint. Feet remain grounded.
     const smooth=t*t*(3-2*t), travel=ph.loop&&ph.from!==ph.to?mix(t,smooth,.23):smooth;
     const pos=point(ph.from,ph.to,travel);
@@ -70,6 +76,12 @@
     let idx=ph.hold?list.length-1:ph.loop?Math.floor(phaseTime*10)%list.length:Math.min(list.length-1,Math.floor(t*list.length));
     if(ph.reverse)idx=list.length-1-idx;
     return {pos,frame:list[idx],sit:ph.group==='sit'};
+  }
+  function drawCurtainShadow(a,t){
+    const s=a.shadow;if(!s)return;
+    const f=t*s.fps,i=Math.floor(f)%s.frames.length,u=f-Math.floor(f),g=s.frames[i],h=s.frames[(i+1)%s.frames.length];
+    ctx.save();ctx.globalAlpha=1-u;ctx.drawImage(s.sheet,g.x,g.y,s.w,s.h,s.x,s.y,s.dw,s.dh);
+    ctx.globalAlpha=u;ctx.drawImage(s.sheet,h.x,h.y,s.w,s.h,s.x,s.y,s.dw,s.dh);ctx.restore();
   }
   function drawCurtains(a,t){
     // Geometry-rendered fabric: pinned top, wind bends the fibers, folds relax under gravity.
@@ -103,7 +115,9 @@
     }ctx.restore();
   }
   function drawSoul(t,night){
-    const a=getPhase(),x=a.pos[0]*W,y=a.pos[1]*H, d=meta.sprite.draw;
+    const a=getPhase();
+    if(a.sessionFrame){const c=a.session,f=a.sessionFrame;ctx.drawImage(c.sheets[f.atlas],f.x,f.y,c.w,c.h,c.x,c.y,c.dw,c.dh);return;}
+    const x=a.pos[0]*W,y=a.pos[1]*H, d=meta.sprite.draw;
     // A contact shadow follows the feet at the actual projected floor anchor.
     ctx.save();ctx.translate(x,y+4);ctx.scale(1,.27);const g=ctx.createRadialGradient(0,0,4,0,0,a.sit?70:54);g.addColorStop(0,night?'rgba(22,14,9,.48)':'rgba(52,35,21,.25)');g.addColorStop(1,'rgba(40,25,15,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,a.sit?70:54,0,Math.PI*2);ctx.fill();ctx.restore();
     const f=a.frame;ctx.save();
@@ -116,12 +130,13 @@
     if(!booted||!meta||!activeMode||!loaded.has(activeMode))return;
     if(resizeDirty)size();
     const a=loaded.get(activeMode),night=activeMode==='night';
-    ctx.drawImage(a.bg,0,0,W,H);drawCurtains(a,elapsed);drawScreen(elapsed,night);drawSteam(elapsed,night);drawSoul(elapsed,night);
+    ctx.drawImage(a.bg,0,0,W,H);drawCurtainShadow(a,elapsed);drawCurtains(a,elapsed);drawScreen(elapsed,night);drawSteam(elapsed,night);drawSoul(elapsed,night);
     if(!canvas.classList.contains('is-ready'))canvas.classList.add('is-ready');
     paintMode=activeMode;
   }
   function step(now){
     raf=0;if(paused||!visible||document.hidden||!booted){last=0;return;}
+    if(!activeMode){last=now;raf=requestAnimationFrame(step);return;}
     if(!last)last=now;const dt=Math.min(.09,(now-last)/1000);last=now;
     accumulator+=dt;if(accumulator>=1/30){elapsed+=accumulator;phaseTime+=accumulator;accumulator=0;paint();}
     raf=requestAnimationFrame(step);
@@ -129,7 +144,7 @@
   function reconcile(){if(!paused&&visible&&!document.hidden&&booted&&!raf)raf=requestAnimationFrame(step);else if((paused||!visible||document.hidden)&&raf){cancelAnimationFrame(raf);raf=0;last=0;}}
   async function changeMode(mode){
     if(!meta||!booted)return;
-    if(!loaded.has(mode))canvas.classList.remove('is-ready'); // static, correctly lit fallback while the new assets load
+    if(!loaded.has(mode)){activeMode=null;canvas.classList.remove('is-ready');} // static correctly lit fallback; don't repaint the previous mode
     try{await loadMode(mode);if(stage.dataset.lighting!==mode)return;activeMode=mode;paint();}catch(e){canvas.classList.remove('is-ready');}
   }
   async function start(){
@@ -138,10 +153,10 @@
     if(paused||!visible)return;
     loading=(async()=>{
       try{
-        const response=await fetch('/assets/studio/living-meta.json?v=2',{cache:'force-cache'});if(!response.ok)throw Error('render assets unavailable');
+        const response=await fetch('/assets/studio/living-meta.json?v=3',{cache:'force-cache'});if(!response.ok)throw Error('render assets unavailable');
         meta=await response.json();const mode=stage.dataset.lighting||'day';
-        await Promise.all([loadMode(mode),Promise.all(meta.atlases.map(image)).then(x=>{atlases=x;})]);phases=sequence();
-        activeMode=mode;booted=true;paint();reconcile();
+        await Promise.all([loadMode(mode),Promise.all(meta.atlases.map(image)).then(x=>{atlases=x;})]);activeMode=mode;phases=sequence();
+        booted=true;paint();reconcile();
         if(stage.dataset.lighting!==mode)await changeMode(stage.dataset.lighting);
       }catch(e){canvas.classList.remove('is-ready');button.hidden=true;}
       finally{loading=null}
