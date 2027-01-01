@@ -38,7 +38,7 @@ Las fichas usan la documentación de producto de sus repositorios. Las capturas 
 
 ### Studio · diorama en Blender
 
-- La portada presenta una recreación artística del espacio creativo real, con el equipamiento modelado y decoración propuesta. Las dos iluminaciones son renders del mismo modelo, no fotografías ni una medición de la habitación.
+- La portada presenta una recreación artística del espacio creativo real, con el equipamiento modelado y decoración propuesta. Las dos iluminaciones (Golden hour y After hours) son renders de la variante cálida aprobada, con ventana, cortinas de lino y lámpara de papel. No son fotografías ni una medición de la habitación.
 - `studio-room.css` y `studio-room.js` controlan el módulo; los SVG de `assets/studio/` contienen imágenes WebP comprimidas, cargadas bajo demanda. No hay servicios externos ni datos privados de compra.
 
 ## Publicación

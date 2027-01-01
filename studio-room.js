@@ -19,14 +19,14 @@
       stage.dataset.lighting = mode;
       buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
       full.href = sources[mode];
-      status.textContent = mode === 'day' ? 'Daylight · warm wood and quiet green.' : 'After hours · amber light, late ideas.';
+      status.textContent = mode === 'day' ? 'Golden hour · soft sunlight and amber wood.' : 'After hours · paper lanterns and moonlight.';
     };
     if (mode === 'day' || (night.complete && night.naturalWidth > 0)) { commit(); return; }
     status.textContent = 'Preparing the after-hours view…';
     night.decode().then(commit).catch(() => {
       if (id !== request) return;
       desired = 'day';
-      status.textContent = 'After-hours view could not load. Daylight is still available.';
+      status.textContent = 'After-hours view could not load. Golden hour is still available.';
       night.removeAttribute('src');
     });
   }
