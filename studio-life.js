@@ -79,7 +79,7 @@
   }
   function drawCurtainShadow(a,t){
     const s=a.shadow;if(!s)return;
-    const f=t*s.fps,i=Math.floor(f)%s.frames.length,u=f-Math.floor(f),g=s.frames[i],h=s.frames[(i+1)%s.frames.length];
+    const f=(a.cloth?t:0)*s.fps,i=Math.floor(f)%s.frames.length,u=f-Math.floor(f),g=s.frames[i],h=s.frames[(i+1)%s.frames.length];
     ctx.save();ctx.globalAlpha=1-u;ctx.drawImage(s.sheet,g.x,g.y,s.w,s.h,s.x,s.y,s.dw,s.dh);
     ctx.globalAlpha=u;ctx.drawImage(s.sheet,h.x,h.y,s.w,s.h,s.x,s.y,s.dw,s.dh);ctx.restore();
   }
@@ -153,7 +153,7 @@
     if(paused||!visible)return;
     loading=(async()=>{
       try{
-        const response=await fetch('/assets/studio/living-meta.json?v=3',{cache:'force-cache'});if(!response.ok)throw Error('render assets unavailable');
+        const response=await fetch('/assets/studio/finish-v2/living-meta.json?v=1',{cache:'force-cache'});if(!response.ok)throw Error('render assets unavailable');
         meta=await response.json();const mode=stage.dataset.lighting||'day';
         await Promise.all([loadMode(mode),Promise.all(meta.atlases.map(image)).then(x=>{atlases=x;})]);activeMode=mode;phases=sequence();
         booted=true;paint();reconcile();
