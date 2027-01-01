@@ -15,7 +15,8 @@
     if(loaded.has(mode))return Promise.resolve(loaded.get(mode));
     if(loadingModes.has(mode))return loadingModes.get(mode);
     const a=meta.modes[mode];if(!a)return Promise.reject(new Error('unknown mode'));
-    const task=Promise.all([image(a.background),image(a.curtain)]).then(([bg,curtain])=>{const b={bg,curtain,pieces:a.pieces};loaded.set(mode,b);loadingModes.delete(mode);return b;},e=>{loadingModes.delete(mode);throw e;});
+    const motion=a.cloth?Promise.all(a.cloth.sheets.map(image)).catch(()=>null):Promise.resolve(null);
+    const task=Promise.all([image(a.background),image(a.curtain),motion]).then(([bg,curtain,sheets])=>{const b={bg,curtain,pieces:a.pieces,cloth:sheets?{...a.cloth,sheets}:null};loaded.set(mode,b);loadingModes.delete(mode);return b;},e=>{loadingModes.delete(mode);throw e;});
     loadingModes.set(mode,task);return task;
   }
   const rand=(a,b)=>a+(b-a)*Math.random();
@@ -71,11 +72,13 @@
     return {pos,frame:list[idx],sit:ph.group==='sit'};
   }
   function drawCurtains(a,t){
-    for(let i=0;i<a.pieces.length;i++){
-      // Slow, offset breezes: the rod stays fixed while the hem travels visibly.
-      const p=a.pieces[i],sway=Math.sin(t*.60+i*1.8)*.055 + Math.sin(t*.29+i)*.015;
-      ctx.save();ctx.translate(p.x+p.w/2,p.y);ctx.transform(1,0,sway,1,0,0);
-      ctx.drawImage(a.curtain,p.sx,p.sy,p.w,p.h,-p.w/2,0,p.w,p.h);ctx.restore();
+    // Geometry-rendered fabric: pinned top, wind bends the fibers, folds relax under gravity.
+    // A fixed original curtain image is the fallback if the motion tiles fail to load.
+    if(a.cloth){
+      const c=a.cloth, f=c.frames[Math.floor(t*c.fps)%c.frames.length], sheet=c.sheets[f.atlas];
+      for(const p of c.pieces)ctx.drawImage(sheet,f.x+p.sx,f.y+p.sy,p.w,p.h,p.x,p.y,p.w,p.h);
+    }else{
+      for(const p of a.pieces)ctx.drawImage(a.curtain,p.sx,p.sy,p.w,p.h,p.x,p.y,p.w,p.h);
     }
   }
   function drawScreen(t,night){
@@ -135,7 +138,7 @@
     if(paused||!visible)return;
     loading=(async()=>{
       try{
-        const response=await fetch('/assets/studio/living-meta.json?v=1',{cache:'force-cache'});if(!response.ok)throw Error('render assets unavailable');
+        const response=await fetch('/assets/studio/living-meta.json?v=2',{cache:'force-cache'});if(!response.ok)throw Error('render assets unavailable');
         meta=await response.json();const mode=stage.dataset.lighting||'day';
         await Promise.all([loadMode(mode),Promise.all(meta.atlases.map(image)).then(x=>{atlases=x;})]);phases=sequence();
         activeMode=mode;booted=true;paint();reconcile();
