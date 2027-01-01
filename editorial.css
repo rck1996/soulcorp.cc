@@ -84,8 +84,6 @@ body{background:var(--paper);color:var(--ink)}
 .card:has(.card-link:hover) .art{filter:contrast(1.05)}
 .card .card-link::after{inset:0}
 .studio{background:var(--ink);color:var(--paper);padding:76px 0 82px}
-.studio-inner{grid-template-columns:1.25fr .75fr;gap:70px}
-.studio .kicker{color:#ff8a67!important}
 .studio h2{margin:18px 0 22px}
 .studio h2 span{color:var(--orange)!important}
 .studio p{font-size:21px;color:#cbc6bc;margin:0;max-width:520px}
@@ -184,7 +182,7 @@ body{background:var(--paper);color:var(--ink)}
  .brandstrip a:nth-child(2n+1){padding-left:0}
  .brandstrip b{font-size:24px}.brandstrip small{font-size:10px}
  .products{padding:54px 0 40px}
- .section-heading,.studio-inner{grid-template-columns:1fr;gap:17px}
+ .section-heading{grid-template-columns:1fr;gap:17px}
  .section-heading h2,.studio h2{font-size:clamp(46px,12vw,66px);line-height:1.03}
  .section-heading p{font-size:17px}
  .filters{gap:19px;padding:9px 0}
@@ -222,3 +220,57 @@ body{background:var(--paper);color:var(--ink)}
 .living-panel:focus-within{outline:none}
 .living-panel:has(:focus-visible){outline:2px solid var(--orange);outline-offset:2px}
 .soul-command-list{border-color:var(--line)}
+
+/* Studio / founder portrait and links */
+.nav-links a[aria-current="location"]{color:var(--editorial-accent)}
+.studio {padding:clamp(46px,5vw,80px) 0 52px;scroll-margin:0}
+.founder{display:grid;grid-template-columns:42fr 58fr;gap:6%;align-items:center}
+.founder figure{margin:0;display:grid;justify-items:center}
+.portrait{position:relative;width:min(100%,404px);aspect-ratio:1;isolation:isolate}
+.orbit{position:absolute;width:100%;inset:0}
+.erick{position:absolute;inset:11%;width:78%;height:auto;border-radius:50%}
+.friend{position:absolute;right:-2%;bottom:4%;width:34%;aspect-ratio:1;background:none;padding:0;border:none;cursor:pointer;color:var(--ink)}
+.friend img{width:142%;position:absolute;bottom:-2%;left:-21%;transition:transform .25s ease}
+.friend span{position:absolute;bottom:106%;left:47%;width:max-content;transform:translate(-40%,8px);background:var(--paper);color:var(--ink);font:600 15px/1.28 var(--display);text-align:left;padding:12px 17px;border-radius:13px;opacity:0;visibility:hidden;transition:.18s ease}
+.friend span:after{content:'';position:absolute;top:99%;left:33%;border:8px solid transparent;border-top:9px solid var(--paper)}
+.friend[aria-expanded=true] span{opacity:1;visibility:visible;transform:translate(-40%,0)}
+@media(hover:hover){.friend:hover img{transform:translateY(-3px)}}
+.founder figcaption{margin-top:19px;text-align:center}
+.founder strong{display:block;font-size:23px;letter-spacing:-.045em;line-height:1.2}
+.founder small{display:block;margin-top:6px;font:13px/1.5 var(--mono);color:#c0bdb4}
+.location{font:600 12px/1.5 var(--mono);color:#c9c6bc;display:flex;align-items:center;gap:15px;letter-spacing:.075em;text-transform:uppercase}
+.location span{color:#ff8868}
+.location i{width:34px;height:1px;background:#706e67}
+.story h2{font-size:clamp(66px,7.6vw,108px);margin:24px 0 26px;font-weight:700;letter-spacing:-.062em;line-height:1}
+.story h2 span{display:inline-block;background:var(--orange);border-radius:50%;width:.145em;height:.145em;overflow:hidden;margin-left:.04em;vertical-align:baseline;text-indent:150%;white-space:nowrap}
+.story p{max-width:550px;font-size:clamp(18px,1.53vw,22px);line-height:1.44;letter-spacing:-.018em;color:#d5d2c9;text-wrap:pretty}
+.story p+p{margin-top:12px}
+.profiles{display:flex;flex-wrap:wrap;gap:30px;align-items:center;margin-top:30px}
+.profiles a{font-size:16px;display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.015em;padding-bottom:4px;border-bottom:1px solid #79766c}
+.profiles svg{color:#ff7148;width:12px}
+.profiles a:hover{border-color:var(--orange);color:#ff997c}
+.studio .principles{margin-top:clamp(46px,5vw,76px);display:grid;grid-template-columns:repeat(3,1fr);gap:5%}
+.studio .principle{border:none;padding:32px 0 0}
+.studio .principle p{font-size:16px;line-height:1.5;max-width:345px;text-wrap:pretty}
+.studio .principle h3{font-size:22px}
+@media(max-width:1000px){.founder{gap:4%;grid-template-columns:40fr 60fr}.story h2{font-size:7.9vw}.profiles{gap:22px}.studio .principles{gap:3%}.studio .principle h3{font-size:19px}}
+@media(max-width:740px){
+.studio{padding:32px 0 35px}
+.founder{grid-template-columns:1fr;gap:0}
+.story{display:contents}
+.location{grid-row:1;font-size:11px;gap:12px}
+.story h2{grid-row:2;font-size:min(15.2vw,80px);margin:19px 0 22px}
+.founder figure{grid-row:3;margin:0 0 24px}
+.portrait{width:min(65vw,300px)}
+.founder figcaption{margin-top:12px}
+.founder strong{font-size:20px}
+.founder small{font-size:12px;margin-top:3px}
+.story p{font-size:17px;max-width:100%}
+.profiles{margin-top:21px;gap:clamp(13px,5vw,26px)}
+.profiles a{font-size:clamp(13px,3.7vw,16px);gap:5px}
+.friend span{font-size:13px;padding:9px 12px;left:33%}
+.studio .principles{grid-template-columns:1fr;gap:0;margin-top:32px}
+.studio .principle{padding:20px 0;border-bottom:1px solid #514e48}
+.studio .principle p{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.friend span,.friend img{transition:none}}

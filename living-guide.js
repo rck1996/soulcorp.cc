@@ -6,6 +6,14 @@
   const strip=document.querySelector('.brandstrip');
   const work=document.getElementById('work');
   const studio=document.getElementById('studio');
+  const studioLink=document.querySelector('.nav-links a[href="#studio"]');
+  const soul=document.getElementById('studio-soul');
+  const greet=show=>soul.setAttribute('aria-expanded',String(show));
+  soul.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')greet(true)});
+  soul.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')greet(false)});
+  soul.addEventListener('click',e=>greet(e.pointerType==='mouse'||soul.getAttribute('aria-expanded')!=='true'));
+  soul.addEventListener('blur',()=>greet(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')greet(false)});
   const footer=document.querySelector('.foot');
   const cards=[...document.querySelectorAll('.card[data-category]')];
   const toggle=document.getElementById('guide-toggle');
@@ -24,7 +32,6 @@
     soul:['ASSIST','Meet soul, my cousin on your desktop. Dress it up and ask it to help with your computer.'],
     row1:['PLAY + ASSIST','Meet friends in city, or ask soul to help with a task on your desktop.'],
     row2:['MAKE IT YOURS','Organize your day with ito, and shape your own browsing space with blank.'],
-    studio:['STUDIO','We’re an independent creative studio. Useful software can have a personality, too.'],
     goodbye:['SEE YOU','That’s our little universe for now. Thanks for exploring it with me!']
   };
   let current='', pending='', pendingSince=0, collapsed=false, typing=0, raf=0, settleTimer;
@@ -62,6 +69,7 @@
     const h=innerHeight,probe=h*.45;
     const header=document.querySelector('.top').getBoundingClientRect();
     if(panel.getBoundingClientRect().bottom>header.bottom+40)return null;
+    // Soul takes over from the floating guide beside the founder portrait.
     if(footer.getBoundingClientRect().top<probe)return 'goodbye';
     if(studio.getBoundingClientRect().top<probe)return 'studio';
     if(work.getBoundingClientRect().top>probe)return 'hello';
@@ -79,7 +87,12 @@
   function update(){
     raf=0;
     const id=choose();
-    if(!id){guide.hidden=true;pending='';return}
+    if(id==='studio')studioLink.setAttribute('aria-current','location');
+    else if(studioLink.hasAttribute('aria-current'))studioLink.removeAttribute('aria-current');
+    if(!id||id==='studio'){
+      if(!guide.hidden)cancelAnimationFrame(typing);
+      guide.hidden=true;pending='';return;
+    }
     if(guide.hidden){guide.hidden=false;say(id,true);pending='';return}
     if(id===current){pending='';clearTimeout(settleTimer);return}
     if(id!==pending){pending=id;pendingSince=performance.now();clearTimeout(settleTimer);settleTimer=setTimeout(schedule,220)}
