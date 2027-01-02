@@ -2,7 +2,7 @@
 
 These images are product captures copied into the Soulcorp site from their source repositories. They are not generated illustrations.
 
-The previous Ito native captures are historical QA references only and do not depict the new native V3 candidates. Android and Windows V3 source-integrated QA builds are not public releases; Android emulator QA is now verified; physical-device, accessibility and broader workflow acceptance remain pending. Windows V3 hosted GUI validation is still pending. The public Ito page and catalog feature the web preview; Android and Windows are coming soon. The archived preview 19 web screenshots below are real Chromium captures using only the explicitly labeled fictional demo workspace. They contain no user account or personal records. The responsive gallery remains historical preview 19. A separate session QA section archives exact V26 synthetic captures of the immediate privacy gate that still applies in V27 from a controlled two-account Chromium fixture; no real personal account or records.
+The previous Ito native captures are historical QA references only and do not depict the new native V3 candidates. Android and Windows V3 source-integrated QA builds are not public releases; Android emulator QA is now verified; physical-device, accessibility and broader workflow acceptance remain pending. Windows V3 hosted GUI validation is still pending. The public Ito page and catalog feature the web preview; Android and Windows are coming soon. The archived preview 19 web screenshots below are real Chromium captures using only the explicitly labeled fictional demo workspace. They contain no user account or personal records. The responsive gallery now uses exact preview 42 screenshots; preview 19 remains archived. A separate session QA section archives exact V26 synthetic captures of the immediate privacy gate that still applies in V27 from a controlled two-account Chromium fixture; no real personal account or records.
 
 | Project | Capture source | Source revision | Notes |
 | --- | --- | --- | --- |
@@ -30,3 +30,7 @@ See each repository README for current product capabilities, status and platform
 - `android-v3-polish-phone_393dp_light_today.jpg`: `f9a0c5f2c549a09ae4737df1cfc2d87bffc55c60528ba2056f56ead7a3561254`
 - `android-v3-polish-phone_393dp_dark_tasks.jpg`: `8f4758140c05e3b3a5a4dffec7a2a2264d0d6e9903572fc4ab31929cb3048baa`
 - `android-v3-polish-tablet_landscape_1280dp_light_detail.jpg`: `e18441d687ab4cf2027da8c732a196a0f63caef685b5c57d13ac2ea82d565562`
+
+## Ito preview 42 — current web evidence
+
+Exact original PNGs from Chromium Actions run [53236872906](https://github.com/rck1996/Ito/actions/runs/53236872906), artifact ID 18441395952, SHA256 ZIP `6bb35e998ea762e4aa39ba5a8a5ec4c59bf3bce507d30cac19eb5a406631b1ee`; source commit `ea3397cdd1fbeae763d770333f75f807fad70847`. All four CI jobs passed. Files are renamed without editing pixels, and show only synthetic demo data. The public page does not advertise the private Connect pilot as a public integration. Phone 390×844, tablet portrait 768×1024, tablet landscape 1024×768 and desktop 1440×900. These are browser QA captures, not physical device certification.
